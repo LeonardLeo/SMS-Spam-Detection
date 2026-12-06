@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SMS Spam Detection</title>
+<style>
+:root{color-scheme:light;--ink:#162638;--muted:#506171;--accent:#175d65}
+*{box-sizing:border-box}body{margin:0;background:#eef3f2;color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main{max-width:720px;margin:8vh auto;padding:28px}section{background:white;border:1px solid #d8e1df;border-radius:16px;padding:32px;box-shadow:0 12px 36px #1626380c}
+h1{line-height:1.15;font-size:2rem;margin:0 0 12px}p{color:var(--muted)}label{display:block;font-weight:650;margin-bottom:8px}
+textarea{width:100%;padding:14px;font:inherit;border:1px solid #aebdbc;border-radius:8px;resize:vertical;min-height:150px}button{margin-top:14px;background:var(--accent);color:white;border:0;border-radius:8px;padding:12px 22px;font:inherit;font-weight:650;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid #69a9af;outline-offset:3px}.result{margin-top:24px;padding:18px;border-left:4px solid var(--accent);background:#f2f7f6}.error{color:#a02b2b}small{display:block;color:var(--muted);margin-top:20px}
+</style></head>
+<body><main><section><h1>SMS spam detection</h1><p>Check a text message using a machine learning classifier trained on labelled SMS examples.</p>
+<form method="post"><label for="message">Text message</label><textarea id="message" name="message" required maxlength="5000" placeholder="Enter a message">{{ message|default('') }}</textarea><button type="submit">Check message</button></form>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if label %}<div class="result" role="status"><strong>{{ label }}</strong><p>Model-estimated spam probability: {{ score }}</p></div>{% endif %}
+<small>Predictions may be wrong. Do not use this result alone to decide whether a message is safe. This local application does not save submitted messages.</small>
+</section></main></body></html>
