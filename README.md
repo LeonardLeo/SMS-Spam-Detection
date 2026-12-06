@@ -117,6 +117,10 @@ The previous test partition is reused for this exploratory comparison; it is not
 
 After running `python refine.py`, run `python predict.py` and type or paste a message. The command uses the refined model bundle and its stored threshold, rather than the classifier's default decision rule. Input is processed locally; only the label, score and threshold are printed. The score is not a calibrated probability. Load only trusted model bundles.
 
+## End-to-end validation
+
+After training, `python validate_inference.py` reloads the saved refined model and verifies that the predicted class uses its stored threshold. It also submits sample messages through the actual Flask application and checks that the rendered result agrees with the loaded model. The automated workflow records this check in `results/inference_validation.json` and captures the installed dependencies in `results/environment.txt`. This verifies integration, not new predictive accuracy.
+
 ## Limitations
 
 The test set measures performance on messages drawn from the supplied dataset, rather than new campaigns or a later time period. Case-insensitive duplicate checks do not guarantee removal of near-duplicates. New slang, unusual spellings and changes in spam tactics may reduce accuracy. The local application is a demonstration, not a substitute for a production spam filter or a security assessment.

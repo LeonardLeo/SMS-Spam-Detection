@@ -19,6 +19,8 @@ jobs:
       - run: python -m pytest -q
       - run: python train.py
       - run: python refine.py
+      - run: python validate_inference.py
+      - run: python -m pip freeze > results/environment.txt
       - uses: actions/upload-artifact@v4
         with:
           name: evaluation
