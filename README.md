@@ -85,9 +85,30 @@ SMS Spam Detection/           Original dataset and project implementation
 .github/workflows/             Automated validation
 ```
 
-## Recall-oriented experiment
+## Recall-oriented experiment: measured results
 
-A follow-up experiment uses class weighting, character features and a threshold selected from training-only cross-validation. See the [experiment methodology](docs/recall-experiment.md) for the rationale and reproducible command. The original test split is reused, so this comparison is exploratory.
+Class-weighted logistic regression with combined word and character features achieved the highest training out-of-fold F2 score (95.60%). The threshold selected from those training scores was 0.4220.
+
+| Measure | Refined classifier |
+| --- | ---: |
+| Accuracy | 98.53% |
+| Spam precision | 93.29% |
+| Spam recall | 95.03% |
+| Spam F1 | 94.15% |
+| Average precision | 0.9778 |
+
+| Prediction outcome | Initial logistic regression | Refined classifier |
+| --- | ---: | ---: |
+| Spam detected | 98 | 153 |
+| Spam missed | 63 | 8 |
+| Legitimate messages flagged | 0 | 11 |
+| Legitimate messages correctly retained | 1129 | 1118 |
+
+![Detection errors before and after recall-oriented modelling](docs/refined-comparison.svg)
+
+The increase in recall comes with false alarms. The appropriate threshold depends on the relative costs of missing spam and incorrectly blocking legitimate messages.
+
+The previous test partition is reused for this exploratory comparison; it is not a fresh external validation set. The [recorded validation run](https://github.com/LeonardLeo/sms_spam_detection/actions/runs/47664080342) passed 7 automated tests and executed both modelling scripts. See the [experiment methodology](docs/recall-experiment.md) for the training-only selection procedure.
 
 ## Limitations
 
