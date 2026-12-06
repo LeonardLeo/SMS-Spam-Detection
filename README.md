@@ -32,6 +32,22 @@ Spam precision tells us how often a spam prediction is correct. Spam recall tell
 
 The application uses logistic regression as a fixed model choice rather than selecting the model from the held-out test results. Its probability estimates are not independently calibrated.
 
+## Results on the supplied dataset
+
+The source file contains 5,572 messages. Removing 415 normalised duplicates leaves 5,157 unique messages, with 3,867 used for training and 1,290 held out for testing. The test set includes 1,129 legitimate messages and 161 spam messages.
+
+| Model | Accuracy | Spam recall | Spam F1 | Average precision |
+| --- | ---: | ---: | ---: | ---: |
+| Majority baseline | 87.5% | 0.0% | 0.000 | 0.125 |
+| Naive Bayes | 93.3% | 46.6% | 0.636 | 0.929 |
+| Logistic regression | 95.1% | 60.9% | 0.757 | 0.959 |
+
+![Held-out comparison of detected and missed spam messages](docs/spam-recall.svg)
+
+Logistic regression identified 98 of the 161 spam messages, missing 63. Neither fitted classifier incorrectly flagged a legitimate message in this particular split. That does not mean false positives will never occur. The 60.9% spam recall also shows why a high overall accuracy can be misleading: nearly four in ten spam messages were still missed.
+
+The [validation run](https://github.com/LeonardLeo/sms_spam_detection/actions/runs/47658561561) contains the complete evaluation, confusion matrices, precision-recall chart and 5 passing automated tests.
+
 ## Run the project
 
 Use Python 3.11 and create a virtual environment in the repository root.
