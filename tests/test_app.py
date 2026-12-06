@@ -27,3 +27,10 @@ def test_invalid_input():
     client = create_app(model=ExampleModel()).test_client()
     assert client.post("/", data={"message": " "}).status_code == 400
     assert client.post("/", data={"message": "x" * 5001}).status_code == 400
+
+
+def test_custom_threshold():
+    client = create_app(model=ExampleModel(), threshold=0.95).test_client()
+    response = client.post("/", data={"message": "example"})
+    assert b"Likely legitimate" in response.data
+    assert b"95.0%" in response.data

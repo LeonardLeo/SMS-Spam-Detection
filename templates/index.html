@@ -14,6 +14,6 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #69a9af;outline-of
 <body><main><section><h1>SMS spam detection</h1><p>Check a text message using a machine learning classifier trained on labelled SMS examples.</p>
 <form method="post"><label for="message">Text message</label><textarea id="message" name="message" required maxlength="5000" placeholder="Enter a message">{{ message|default('') }}</textarea><button type="submit">Check message</button></form>
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-{% if label %}<div class="result" role="status"><strong>{{ label }}</strong><p>Model-estimated spam probability: {{ score }}</p></div>{% endif %}
-<small>Predictions may be wrong. Do not use this result alone to decide whether a message is safe. This local application does not save submitted messages.</small>
+{% if label %}<div class="result" role="status"><strong>{{ label }}</strong><p>Spam score: {{ score }} · decision threshold: {{ threshold }}</p></div>{% endif %}
+<small>Scores are not calibrated probabilities. Predictions may be wrong. Do not use this result alone to decide whether a message is safe. This local application does not save submitted messages.</small>
 </section></main></body></html>

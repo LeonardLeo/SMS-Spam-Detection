@@ -13,7 +13,7 @@ The dataset is stored in [SMS Spam Detection/spam.csv](SMS%20Spam%20Detection/sp
 3. Reserve 25% of the cleaned data for testing, preserving the balance of legitimate and spam messages.
 4. Convert text to TF-IDF features using individual words and two-word phrases. Fit the vocabulary and weights on training messages only.
 5. Train a majority-class baseline, multinomial Naive Bayes and logistic regression using the same split.
-6. Compare the predictions on the reserved test data and save the logistic regression pipeline for the web application.
+6. Compare the predictions on the reserved test data and save the logistic regression pipeline as a reference model.
 
 The majority baseline is useful because spam is commonly less frequent than legitimate messages. A classifier that predicts only the common class may appear accurate while failing to identify spam.
 
@@ -30,7 +30,7 @@ Running the training script produces:
 
 Spam precision tells us how often a spam prediction is correct. Spam recall tells us how many of the actual spam messages were detected. Both matter: missing a suspicious message is undesirable, but incorrectly hiding an important legitimate message can also cause problems.
 
-The application uses logistic regression as a fixed model choice rather than selecting the model from the held-out test results. Its probability estimates are not independently calibrated.
+The reference model is fixed in advance. The application uses the refined model and its training-selected threshold, described below. Its scores are not independently calibrated.
 
 ## Results on the supplied dataset
 
@@ -62,10 +62,11 @@ Activate the environment with `.venv\Scripts\activate` on Windows or `source .ve
 python -m pip install -r requirements.txt
 python -m pytest -q
 python train.py
+python refine.py
 python app.py
 ```
 
-Open http://127.0.0.1:5000 in your browser. Enter a text message and select **Check message**. The page displays the predicted class and model-estimated spam probability. The application loads the trained pipeline once when it starts and does not save submitted messages.
+Open http://127.0.0.1:5000 in your browser. Enter a text message and select **Check message**. The page displays the predicted class and spam score and decision threshold. The application loads the trained pipeline once when it starts and does not save submitted messages.
 
 To train on another CSV with the same column names:
 
@@ -77,6 +78,8 @@ python train.py --data path/to/messages.csv --output results
 
 ```text
 train.py                      Data preparation, modelling and evaluation
+refine.py                     Recall-oriented modelling
+predict.py                    Local command-line classification
 app.py                        Flask application
 templates/index.html          Prediction interface
 tests/                        Data, model and application checks
@@ -109,6 +112,10 @@ Class-weighted logistic regression with combined word and character features ach
 The increase in recall comes with false alarms. The appropriate threshold depends on the relative costs of missing spam and incorrectly blocking legitimate messages.
 
 The previous test partition is reused for this exploratory comparison; it is not a fresh external validation set. The [recorded validation run](https://github.com/LeonardLeo/sms_spam_detection/actions/runs/47664080342) passed 7 automated tests and executed both modelling scripts. See the [experiment methodology](docs/recall-experiment.md) for the training-only selection procedure.
+
+## Classify a new message locally
+
+After running `python refine.py`, run `python predict.py` and type or paste a message. The command uses the refined model bundle and its stored threshold, rather than the classifier's default decision rule. Input is processed locally; only the label, score and threshold are printed. The score is not a calibrated probability. Load only trusted model bundles.
 
 ## Limitations
 
