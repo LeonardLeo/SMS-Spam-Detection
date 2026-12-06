@@ -6,6 +6,10 @@ A text message can look like an ordinary conversation, an appointment reminder o
 
 The dataset is stored in [SMS Spam Detection/spam.csv](SMS%20Spam%20Detection/spam.csv). The `message` column contains the message and `class` identifies it as either ham (legitimate) or spam. The extra unnamed CSV columns are not used as features.
 
+## Data provenance
+
+The 5,572-row CSV appears to be a reformatted distribution of the SMS Spam Collection, originally published by Almeida and Gómez Hidalgo (2011). See the [UCI dataset record](https://archive.ics.uci.edu/dataset/228/sms+spam+collection), which lists [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [Kaggle distribution](https://www.kaggle.com/datasets/uciml/sms-spam-collection-dataset) has a similarly sized CSV; the local header names differ. Local SHA-256: `62f95e12ca2d201f46805853b23375734dca006e38145b357ce23773296f7bcf`. UCI describes 5,574 messages, so the local file is not asserted to be byte-identical. Individual messages may contain personal information.
+
 ## How the analysis works
 
 1. Read the CSV and check that the message and class columns exist.
@@ -59,7 +63,7 @@ python -m venv .venv
 Activate the environment with `.venv\Scripts\activate` on Windows or `source .venv/bin/activate` on macOS and Linux.
 
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install -r requirements.txt -c requirements-lock.txt
 python -m pytest -q
 python train.py
 python refine.py
