@@ -85,6 +85,10 @@ SMS Spam Detection/           Original dataset and project implementation
 .github/workflows/             Automated validation
 ```
 
+## Recall-oriented experiment
+
+A follow-up experiment uses class weighting, character features and a threshold selected from training-only cross-validation. See the [experiment methodology](docs/recall-experiment.md) for the rationale and reproducible command. The original test split is reused, so this comparison is exploratory.
+
 ## Limitations
 
 The test set measures performance on messages drawn from the supplied dataset, rather than new campaigns or a later time period. Case-insensitive duplicate checks do not guarantee removal of near-duplicates. New slang, unusual spellings and changes in spam tactics may reduce accuracy. The local application is a demonstration, not a substitute for a production spam filter or a security assessment.
