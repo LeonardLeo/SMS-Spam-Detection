@@ -1,0 +1,74 @@
+# SMS Spam Detection
+
+A text message can look like an ordinary conversation, an appointment reminder or an offer to claim a prize. The aim of this project is to distinguish legitimate messages from spam using the words and short phrases found in labelled SMS examples. It also includes a small Flask application for trying the classifier with new messages.
+
+## Data
+
+The dataset is stored in [SMS Spam Detection/spam.csv](SMS%20Spam%20Detection/spam.csv). The `message` column contains the message and `class` identifies it as either ham (legitimate) or spam. The extra unnamed CSV columns are not used as features.
+
+## How the analysis works
+
+1. Read the CSV and check that the message and class columns exist.
+2. Remove empty messages, unsupported labels and conflicting annotations. Match duplicates without regard to letter case or repeated whitespace, so repeated messages cannot occur on both sides of the split.
+3. Reserve 25% of the cleaned data for testing, preserving the balance of legitimate and spam messages.
+4. Convert text to TF-IDF features using individual words and two-word phrases. Fit the vocabulary and weights on training messages only.
+5. Train a majority-class baseline, multinomial Naive Bayes and logistic regression using the same split.
+6. Compare the predictions on the reserved test data and save the logistic regression pipeline for the web application.
+
+The majority baseline is useful because spam is commonly less frequent than legitimate messages. A classifier that predicts only the common class may appear accurate while failing to identify spam.
+
+## Reading the results
+
+Running the training script produces:
+
+| Output | What it shows |
+| --- | --- |
+| `results/metrics.json` | Cleaning counts, split sizes, per-class precision, recall, F1, accuracy and average precision |
+| `results/confusion_matrices.png` | Correct classifications, legitimate messages flagged as spam and spam messages missed |
+| `results/precision_recall.png` | The trade-off between identifying more spam and avoiding false alarms |
+| `results/spam_classifier.joblib` | The fitted logistic regression pipeline, including its vocabulary |
+
+Spam precision tells us how often a spam prediction is correct. Spam recall tells us how many of the actual spam messages were detected. Both matter: missing a suspicious message is undesirable, but incorrectly hiding an important legitimate message can also cause problems.
+
+The application uses logistic regression as a fixed model choice rather than selecting the model from the held-out test results. Its probability estimates are not independently calibrated.
+
+## Run the project
+
+Use Python 3.11 and create a virtual environment in the repository root.
+
+```bash
+python -m venv .venv
+```
+
+Activate the environment with `.venv\Scripts\activate` on Windows or `source .venv/bin/activate` on macOS and Linux.
+
+```bash
+python -m pip install -r requirements.txt
+python -m pytest -q
+python train.py
+python app.py
+```
+
+Open http://127.0.0.1:5000 in your browser. Enter a text message and select **Check message**. The page displays the predicted class and model-estimated spam probability. The application loads the trained pipeline once when it starts and does not save submitted messages.
+
+To train on another CSV with the same column names:
+
+```bash
+python train.py --data path/to/messages.csv --output results
+```
+
+## Project structure
+
+```text
+train.py                      Data preparation, modelling and evaluation
+app.py                        Flask application
+templates/index.html          Prediction interface
+tests/                        Data, model and application checks
+requirements.txt              Python dependencies
+SMS Spam Detection/           Original dataset and project implementation
+.github/workflows/             Automated validation
+```
+
+## Limitations
+
+The test set measures performance on messages drawn from the supplied dataset, rather than new campaigns or a later time period. Case-insensitive duplicate checks do not guarantee removal of near-duplicates. New slang, unusual spellings and changes in spam tactics may reduce accuracy. The local application is a demonstration, not a substitute for a production spam filter or a security assessment.
