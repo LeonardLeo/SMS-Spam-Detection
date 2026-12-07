@@ -88,7 +88,7 @@ app.py                        Flask application
 templates/index.html          Prediction interface
 tests/                        Data, model and application checks
 requirements.txt              Python dependencies
-SMS Spam Detection/           Original dataset and project implementation
+SMS Spam Detection/           Dataset and analysis scripts
 .github/workflows/             Automated validation
 ```
 
