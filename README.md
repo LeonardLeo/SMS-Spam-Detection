@@ -1,6 +1,6 @@
 # SMS Spam Detection
 
-A text message can look like an ordinary conversation, an appointment reminder or an offer to claim a prize. The aim of this project is to distinguish legitimate messages from spam using the words and short phrases found in labelled SMS examples. It also includes a small Flask application for trying the classifier with new messages.
+I built a text classifier to identify spam messages and a small Flask application to try it on new text. The analysis compares different models, investigates the trade-off between missed spam and false alarms, and tests performance on message templates that were not seen during training.
 
 ## Data
 
@@ -50,7 +50,7 @@ The source file contains 5,572 messages. Removing 415 normalised duplicates leav
 
 Logistic regression identified 98 of the 161 spam messages, missing 63. Neither fitted classifier incorrectly flagged a legitimate message in this particular split. That does not mean false positives will never occur. The 60.9% spam recall also shows why a high overall accuracy can be misleading: nearly four in ten spam messages were still missed.
 
-The [validation run](https://github.com/LeonardLeo/sms_spam_detection/actions/runs/47658561561) contains the complete evaluation, confusion matrices, precision-recall chart and 5 passing automated tests.
+The [validation run](https://github.com/LeonardLeo/SMS-Spam-Detection/actions/runs/47658561561) contains the complete evaluation, confusion matrices, precision-recall chart and 5 passing automated tests.
 
 ## Run the project
 
@@ -115,7 +115,7 @@ Class-weighted logistic regression with combined word and character features ach
 
 The increase in recall comes with false alarms. The appropriate threshold depends on the relative costs of missing spam and incorrectly blocking legitimate messages.
 
-The previous test partition is reused for this exploratory comparison; it is not a fresh external validation set. The [recorded validation run](https://github.com/LeonardLeo/sms_spam_detection/actions/runs/47664080342) passed 7 automated tests and executed both modelling scripts. See the [experiment methodology](docs/recall-experiment.md) for the training-only selection procedure.
+The previous test partition is reused for this exploratory comparison; it is not a fresh external validation set. The [recorded validation run](https://github.com/LeonardLeo/SMS-Spam-Detection/actions/runs/47664080342) passed 7 automated tests and executed both modelling scripts. See the [experiment methodology](docs/recall-experiment.md) for the training-only selection procedure.
 
 ## Classify a new message locally
 
@@ -124,6 +124,20 @@ After running `python refine.py`, run `python predict.py` and type or paste a me
 ## End-to-end validation
 
 After training, `python validate_inference.py` reloads the saved refined model and verifies that the predicted class uses its stored threshold. It also submits sample messages through the actual Flask application and checks that the rendered result agrees with the loaded model. The automated workflow records this check in `results/inference_validation.json` and captures the installed dependencies in `results/environment.txt`. This verifies integration, not new predictive accuracy.
+
+## Testing unfamiliar message templates
+
+Removing exact duplicates does not prevent nearly identical messages from being divided between training and testing. For this experiment, URLs, email addresses and numbers are replaced with placeholders, and messages with at least 0.90 character n-gram cosine similarity are connected into groups. The group definition is fixed before modelling and does not use labels.
+
+The same word-and-character logistic regression is evaluated on a random split and a template-group split. Each threshold is chosen using out-of-fold predictions from its own training partition. Grouped validation also keeps templates together within the training folds.
+
+```bash
+python template_evaluation.py
+```
+
+The report `results/template_metrics.json` counts overlapping groups in the random split and records precision, recall, average precision and classification errors for both experiments. The accompanying `results/template_precision_recall.svg` shows the two precision-recall curves and their respective prevalence baselines. The [automated analysis](https://github.com/LeonardLeo/SMS-Spam-Detection/actions) makes both available as aggregate artifacts.
+
+Similar text is only a proxy for shared campaigns; this is not chronological or external validation. The two splits also contain different messages, so differences in performance cannot be attributed solely to template overlap.
 
 ## Limitations
 
