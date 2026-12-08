@@ -4,7 +4,13 @@ A text message can look like an ordinary conversation, an appointment reminder o
 
 ![Local classifier showing a message score and the trained decision threshold](docs/screenshots/classification.jpg)
 
-[Everyday-message example](docs/screenshots/everyday.jpg) · [Mobile classifier](docs/screenshots/mobile.jpg)
+### Everyday message
+
+![Legitimate message classification and decision threshold](docs/screenshots/everyday.jpg)
+
+### Mobile classifier
+
+<img src="docs/screenshots/mobile.jpg" alt="Mobile message classification and decision threshold" width="390">
 
 ## Data
 
@@ -50,11 +56,9 @@ The source file contains 5,572 messages. Removing 415 normalised duplicates leav
 | Naive Bayes | 93.3% | 46.6% | 0.636 | 0.929 |
 | Logistic regression | 95.1% | 60.9% | 0.757 | 0.959 |
 
-![Held-out comparison of detected and missed spam messages](docs/spam-recall.svg)
-
 Logistic regression identified 98 of the 161 spam messages, missing 63. Neither fitted classifier incorrectly flagged a legitimate message in this particular split. That does not mean false positives will never occur. The 60.9% spam recall also shows why a high overall accuracy can be misleading: nearly four in ten spam messages were still missed.
 
-The [validation run](https://github.com/LeonardLeo/sms_spam_detection/actions/runs/47658561561) contains the complete evaluation, confusion matrices, precision-recall chart and 5 passing automated tests.
+The [validation run](https://github.com/LeonardLeo/SMS-Spam-Detection/actions/runs/47658561561) contains the complete evaluation, confusion matrices, precision-recall chart and 5 passing automated tests.
 
 ## Run the project
 
@@ -115,15 +119,19 @@ Class-weighted logistic regression with combined word and character features ach
 | Legitimate messages flagged | 0 | 11 |
 | Legitimate messages correctly retained | 1129 | 1118 |
 
-![Detection errors before and after recall-oriented modelling](docs/refined-comparison.svg)
-
 The increase in recall comes with false alarms. The appropriate threshold depends on the relative costs of missing spam and incorrectly blocking legitimate messages.
 
-The previous test partition is reused for this exploratory comparison; it is not a fresh external validation set. The [recorded validation run](https://github.com/LeonardLeo/sms_spam_detection/actions/runs/47664080342) passed 7 automated tests and executed both modelling scripts. See the [experiment methodology](docs/recall-experiment.md) for the training-only selection procedure.
+The previous test partition is reused for this exploratory comparison; it is not a fresh external validation set. The [recorded validation run](https://github.com/LeonardLeo/SMS-Spam-Detection/actions/runs/47664080342) passed 7 automated tests and executed both modelling scripts. See the [experiment methodology](docs/recall-experiment.md) for the training-only selection procedure.
 
 ## Classify a new message locally
 
 After running `python refine.py`, run `python predict.py` and type or paste a message. The command uses the refined model bundle and its stored threshold, rather than the classifier's default decision rule. Input is processed locally; only the label, score and threshold are printed. The score is not a calibrated probability. Load only trusted model bundles.
+
+## Generalisation to similar message templates
+
+A random split can put near-identical messages into both training and testing. The template evaluation replaces URLs, email addresses and numbers with placeholders and groups messages with high character n-gram similarity. All messages in a group stay on one side of the held-out split; training-only grouped folds select the decision threshold. The evaluation compares the same modelling approach under random and grouped splits. These are similarity-based groups, not independently identified spam campaigns, and the partitions contain different messages.
+
+Run `python template_evaluation.py` to generate aggregate metrics and a precision–recall plot. This experiment does not replace the deployed classifier.
 
 ## End-to-end validation
 
