@@ -131,7 +131,22 @@ After running `python refine.py`, run `python predict.py` and type or paste a me
 
 A random split can put near-identical messages into both training and testing. The template evaluation replaces URLs, email addresses and numbers with placeholders and groups messages with high character n-gram similarity. All messages in a group stay on one side of the held-out split; training-only grouped folds select the decision threshold. The evaluation compares the same modelling approach under random and grouped splits. These are similarity-based groups, not independently identified spam campaigns, and the partitions contain different messages.
 
-Run `python template_evaluation.py` to generate aggregate metrics and a precision–recall plot. This experiment does not replace the deployed classifier.
+The evaluation identified 4,948 template groups from 5,157 unique messages. In the original random partition, 74 test messages (66 spam) shared a group with at least one training message; the grouped partition has no crossing groups.
+
+| Measure | Random split | Grouped holdout |
+| --- | ---: | ---: |
+| Spam precision | 92.17% | 91.67% |
+| Spam recall | 95.03% | 95.65% |
+| Average precision | 0.9778 | 0.9798 |
+| Legitimate messages flagged | 13 | 14 |
+| Spam missed | 8 | 7 |
+| Group overlap | 74 test messages | 0 |
+
+![Classification errors and scores under random and grouped evaluation](docs/template-holdout-results.svg)
+
+The grouped result is similar to the random result on these particular partitions. It is not evidence of accuracy on future spam campaigns. Both thresholds are selected from their respective training folds; neither replaces the deployed 42.2% threshold. [Reproduced experiment and application validation](https://github.com/LeonardLeo/SMS-Spam-Detection/actions/runs/48052483151).
+
+Run `python template_evaluation.py` to regenerate the detailed metrics and precision–recall plot.
 
 ## End-to-end validation
 
