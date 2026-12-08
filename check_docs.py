@@ -4,7 +4,9 @@ import re
 from urllib.parse import unquote
 import xml.etree.ElementTree as ET
 root = Path(__file__).resolve().parent
-for target in re.findall(r"\]\(([^)\s]+)\)", (root / "README.md").read_text(encoding="utf-8")):
+readme = (root / "README.md").read_text(encoding="utf-8")
+targets = re.findall(r"\]\(([^)\s]+)\)", readme) + re.findall(r'<img\b[^>]*\bsrc="([^"]+)"', readme)
+for target in targets:
     if target.startswith(("https://", "http://", "#", "mailto:")):
         continue
     path = root / unquote(target.split("#", 1)[0])

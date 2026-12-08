@@ -21,6 +21,7 @@ jobs:
       - run: python train.py
       - run: python refine.py
       - run: python validate_inference.py
+      - run: python template_evaluation.py
       - run: python -m pip freeze > results/environment.txt
       - run: pip install playwright==1.51.0
       - run: python -m playwright install --with-deps chromium
