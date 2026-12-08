@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   validation:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,6 +22,9 @@ jobs:
       - run: python refine.py
       - run: python validate_inference.py
       - run: python -m pip freeze > results/environment.txt
+      - run: pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - run: python browser_review.py
       - uses: actions/upload-artifact@v4
         with:
           name: evaluation

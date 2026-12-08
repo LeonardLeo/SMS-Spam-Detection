@@ -2,6 +2,10 @@
 
 A text message can look like an ordinary conversation, an appointment reminder or an offer to claim a prize. The aim of this project is to distinguish legitimate messages from spam using the words and short phrases found in labelled SMS examples. It also includes a small Flask application for trying the classifier with new messages.
 
+![Local classifier showing a message score and the trained decision threshold](docs/screenshots/classification.jpg)
+
+[Everyday-message example](docs/screenshots/everyday.jpg) · [Mobile classifier](docs/screenshots/mobile.jpg)
+
 ## Data
 
 The dataset is stored in [SMS Spam Detection/spam.csv](SMS%20Spam%20Detection/spam.csv). The `message` column contains the message and `class` identifies it as either ham (legitimate) or spam. The extra unnamed CSV columns are not used as features.
@@ -70,7 +74,7 @@ python refine.py
 python app.py
 ```
 
-Open http://127.0.0.1:5000 in your browser. Enter a text message and select **Check message**. The page displays the predicted class and spam score and decision threshold. The application loads the trained pipeline once when it starts and does not save submitted messages.
+Open http://127.0.0.1:5000 in your browser. Enter a text message and select **Check message**. The page displays the predicted class, spam score and the decision threshold on a shared scale. Two invented example messages can be classified without typing, and Clear starts a fresh check. The application loads the trained pipeline once when it starts and does not save submitted messages.
 
 To train on another CSV with the same column names:
 
@@ -123,7 +127,7 @@ After running `python refine.py`, run `python predict.py` and type or paste a me
 
 ## End-to-end validation
 
-After training, `python validate_inference.py` reloads the saved refined model and verifies that the predicted class uses its stored threshold. It also submits sample messages through the actual Flask application and checks that the rendered result agrees with the loaded model. The automated workflow records this check in `results/inference_validation.json` and captures the installed dependencies in `results/environment.txt`. This verifies integration, not new predictive accuracy.
+After training, `python validate_inference.py` reloads the saved refined model and verifies that the predicted class uses its stored threshold. It also submits sample messages through the actual Flask application and checks that the rendered result agrees with the loaded model. The automated workflow records this check in `results/inference_validation.json` and captures the installed dependencies in `results/environment.txt`. The [browser validation](https://github.com/LeonardLeo/SMS-Spam-Detection/actions/runs/48045038565) also checks the actual trained application at desktop and mobile widths.
 
 ## Limitations
 

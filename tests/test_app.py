@@ -34,3 +34,12 @@ def test_custom_threshold():
     response = client.post("/", data={"message": "example"})
     assert b"Likely legitimate" in response.data
     assert b"95.0%" in response.data
+
+
+def test_example_and_threshold_display():
+    client = create_app(model=ExampleModel(), threshold=0.95).test_client()
+    assert b"95.0%" in client.get("/").data
+    result = client.post("/", data={"example": "ordinary"})
+    assert result.status_code == 200
+    assert b"pick up some milk" in result.data
+    assert b"Likely legitimate" in result.data
